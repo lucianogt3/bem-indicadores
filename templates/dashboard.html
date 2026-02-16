@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- ===== HEADER ===== -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom border-light border-opacity-10">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-hero" style="width: 48px; height: 48px; font-size: 22px; background: linear-gradient(135deg, #10b981, #3b82f6);">
+      📊
+    </div>
+    <div>
+      <h1 class="h3 fw-bold mb-1 gradient-text" style="letter-spacing: -0.02em;">Dashboard</h1>
+      <div class="text-muted d-flex align-items-center gap-2">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Visão geral dos indicadores assistenciais</span>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary rounded-pill px-4 py-2" href="{{ url_for('register') }}" style="background: linear-gradient(135deg, #10b981, #059669); border: none;">
+      <i class="bi bi-plus-circle me-1"></i> Novo registro
+    </a>
+    {% if is_admin %}
+      <a class="btn btn-outline-secondary rounded-pill px-4 py-2" href="{{ url_for('config_home') }}">
+        <i class="bi bi-gear me-1"></i> Configurações
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ===== FILTROS ===== -->
+<div class="card border-0 card-glass mb-4">
+  <div class="card-body p-4">
+    <form class="row g-3 align-items-end" method="get">
+      <div class="col-12 col-md-3">
+        <label class="form-label fw-semibold small text-uppercase"><i class="bi bi-building me-1"></i> Setor</label>
+        <select class="form-select rounded-4" name="sector_id">
+          <option value="">Todos os setores</option>
+          {% for s in sectors %}
+            <option value="{{ s.id }}" {% if q_sector and q_sector|int == s.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2">
+        <label class="form-label fw-semibold small text-uppercase"><i class="bi bi-clock me-1"></i> Turno</label>
+        <select class="form-select rounded-4" name="shift">
+          <option value="">Todos</option>
+          <option {% if q_shift=='Diurno' %}selected{% endif %}>Diurno</option>
+          <option {% if q_shift=='Noturno' %}selected{% endif %}>Noturno</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold small text-uppercase"><i class="bi bi-calendar-start me-1"></i> Início</label>
+        <input type="date" class="form-control rounded-4" name="start" value="{{ q_start }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold small text-uppercase"><i class="bi bi-calendar-end me-1"></i> Fim</label>
+        <input type="date" class="form-control rounded-4" name="end" value="{{ q_end }}">
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary rounded-pill w-100 py-2"><i class="bi bi-funnel me-1"></i> Aplicar</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary rounded-pill w-100 py-2"><i class="bi bi-calendar-day me-1"></i> Hoje</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== CARDS DE RESUMO ESTRATÉGICO ===== -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4 d-flex align-items-center">
+        <div class="flex-shrink-0 me-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: rgba(59,130,246,0.2); border-radius: 16px;">
+            <i class="bi bi-database fs-3" style="color: #3b82f6;"></i>
+          </span>
+        </div>
+        <div class="flex-grow-1">
+          <h6 class="small text-muted mb-1 text-uppercase tracking-wider">Total de registros</h6>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h3 fw-bold mb-0" style="color: white;">{{ total_records or 0 }}</span>
+            <span class="small text-muted">no período</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4 d-flex align-items-center">
+        <div class="flex-shrink-0 me-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: rgba(16,185,129,0.2); border-radius: 16px;">
+            <i class="bi bi-calendar-check fs-3" style="color: #10b981;"></i>
+          </span>
+        </div>
+        <div class="flex-grow-1">
+          <h6 class="small text-muted mb-1 text-uppercase tracking-wider">Média diária</h6>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h3 fw-bold mb-0" style="color: white;">{{ avg_per_day|round(1) if avg_per_day else 0 }}</span>
+            <span class="small text-muted">registros/dia</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4 d-flex align-items-center">
+        <div class="flex-shrink-0 me-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: rgba(168,85,247,0.2); border-radius: 16px;">
+            <i class="bi bi-bar-chart-steps fs-3" style="color: #a855f7;"></i>
+          </span>
+        </div>
+        <div class="flex-grow-1">
+          <h6 class="small text-muted mb-1 text-uppercase tracking-wider">Indicadores ativos</h6>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h3 fw-bold mb-0" style="color: white;">{{ active_indicators_count or 0 }}</span>
+            <span class="small text-muted">em uso</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4 d-flex align-items-center">
+        <div class="flex-shrink-0 me-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: rgba(245,158,11,0.2); border-radius: 16px;">
+            <i class="bi bi-trophy fs-3" style="color: #f59e0b;"></i>
+          </span>
+        </div>
+        <div class="flex-grow-1">
+          <h6 class="small text-muted mb-1 text-uppercase tracking-wider">Setor destaque</h6>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h5 fw-bold mb-0" style="color: white;">{{ top_sector_name or '—' }}</span>
+            <span class="small text-muted">{{ top_sector_count or '' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARDS DE INDICADORES (TOTAIS POR INDICADOR) ===== -->
+<div class="d-flex align-items-center gap-2 mb-3">
+  <span class="d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(16,185,129,0.2); border-radius: 10px;">
+    <i class="bi bi-bar-chart-steps text-success"></i>
+  </span>
+  <h2 class="h5 fw-bold mb-0">Indicadores no período</h2>
+  <span class="badge bg-secondary bg-opacity-25 px-3 py-1 rounded-pill ms-2">filtro atual</span>
+</div>
+
+<div class="row g-4 mb-4">
+  {% for t in totals %}
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="card border-0 card-glass h-100 indicator-kpi">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start justify-content-between">
+          <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary-emphasis px-3 py-1 rounded-pill mb-2">
+              <i class="bi bi-tag me-1"></i> {{ t.unit|default('un') }}
+            </span>
+            <h6 class="fw-semibold mb-1" style="color: white; font-size: 1.1rem;">{{ t.name }}</h6>
+          </div>
+          <div>
+            <span class="kpi-value-large">{{ t.total }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="alert alert-warning d-flex align-items-center gap-2 rounded-4 border-0" style="background: rgba(245,158,11,0.2); color: #fcd34d;">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      Nenhum dado encontrado no período selecionado.
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ===== GRÁFICOS ===== -->
+<div class="row g-4">
+  <!-- Top 10 indicadores -->
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(59,130,246,0.2); border-radius: 8px;">
+            <i class="bi bi-bar-chart-fill text-primary small"></i>
+          </span>
+          <h6 class="fw-bold mb-0">Top 10 indicadores</h6>
+          <span class="badge bg-secondary bg-opacity-25 ms-2 px-3 py-1 rounded-pill small">volume</span>
+        </div>
+        <div style="position: relative; height: 240px;">
+          <canvas id="topChart"></canvas>
+        </div>
+        <div class="text-muted small mt-2 text-center">
+          <i class="bi bi-info-circle"></i> Os 10 indicadores com maior total no período
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Evolução diária -->
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(16,185,129,0.2); border-radius: 8px;">
+              <i class="bi bi-graph-up text-success small"></i>
+            </span>
+            <h6 class="fw-bold mb-0">Evolução diária</h6>
+          </div>
+          <div style="min-width: 240px;">
+            <select class="form-select form-select-sm rounded-pill" id="indicatorSelect" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white;">
+              {% for ind in indicators %}
+                <option value="{{ ind.id }}" style="background: #0b1220;">{{ ind.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="position: relative; height: 240px;">
+          <canvas id="seriesChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SEÇÕES EXTRAS (SOMENTE SE HOUVER DADOS) ===== -->
+<div class="row g-4 mt-4">
+  {% if shift_data and (shift_data.get('Diurno', 0) > 0 or shift_data.get('Noturno', 0) > 0) %}
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 card-glass">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(245,158,11,0.2); border-radius: 8px;">
+            <i class="bi bi-pie-chart-fill text-warning small"></i>
+          </span>
+          <h6 class="fw-bold mb-0">Distribuição por turno</h6>
+        </div>
+        <div style="position: relative; height: 200px;">
+          <canvas id="shiftChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if sector_performance %}
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 card-glass">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(139,92,246,0.2); border-radius: 8px;">
+            <i class="bi bi-table text-purple small"></i>
+          </span>
+          <h6 class="fw-bold mb-0">Indicadores por setor</h6>
+        </div>
+        <div class="table-responsive" style="max-height: 240px;">
+          <table class="table table-sm table-borderless align-middle mb-0">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <th class="text-muted small">Setor</th>
+                <th class="text-muted small">Registros</th>
+                <th class="text-muted small">Média</th>
+                <th class="text-muted small">Último turno</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in sector_performance %}
+              <tr>
+                <td class="fw-semibold">{{ s.name }}</td>
+                <td>{{ s.total }}</td>
+                <td>{{ s.avg|round(1) }}</td>
+                <td>
+                  <span class="badge {% if s.last_shift == 'Diurno' %}bg-info bg-opacity-25 text-info-emphasis{% else %}bg-purple bg-opacity-25 text-purple-emphasis{% endif %} px-2 py-1 rounded-pill">
+                    {{ s.last_shift }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .tracking-wider { letter-spacing: 0.05em; }
+  .kpi-value-large {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #34d399, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+  }
+  .indicator-kpi {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .indicator-kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5) !important;
+  }
+  .progress {
+    background-color: rgba(255,255,255,0.1);
+    border-radius: 10px;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #10b981, #34d399);
+  }
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e5e7eb;
+  }
+  .table tbody tr:hover {
+    background: rgba(255,255,255,0.05);
+  }
+  .bg-purple.bg-opacity-25 {
+    background-color: rgba(168,85,247,0.2) !important;
+  }
+  .text-purple-emphasis {
+    color: #e9d5ff !important;
+  }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- Dados para os gráficos -->
+<script>
+  const TOTALS = {{ totals|tojson }};
+  const SERIES = {{ series_json|tojson }};
+  const DATES = {{ dates_json|tojson }};
+  
+  {% if shift_data %}
+    const SHIFT_DATA = {{ shift_data|tojson }};
+  {% else %}
+    const SHIFT_DATA = { Diurno: 0, Noturno: 0 };
+  {% endif %}
+  
+  {% if sector_data %}
+    const SECTOR_DATA = {{ sector_data|tojson }};
+  {% endif %}
+</script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<!-- Inicialização dos gráficos -->
+<script>
+  (function() {
+    'use strict';
+    // Gráfico de turno
+    {% if shift_data and (shift_data.Diurno|default(0) > 0 or shift_data.Noturno|default(0) > 0) %}
+    const shiftCtx = document.getElementById('shiftChart');
+    if (shiftCtx) {
+      new Chart(shiftCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Diurno', 'Noturno'],
+          datasets: [{
+            data: [SHIFT_DATA.Diurno || 0, SHIFT_DATA.Noturno || 0],
+            backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(59,130,246,0.8)'],
+            borderColor: 'rgba(255,255,255,0.2)',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#e5e7eb' } }
+          }
+        }
+      });
+    }
+    {% endif %}
+    
+    // Gráfico de setores
+    {% if sector_data %}
+    const sectorCtx = document.getElementById('sectorChart');
+    if (sectorCtx) {
+      new Chart(sectorCtx, {
+        type: 'bar',
+        data: {
+          labels: SECTOR_DATA.labels,
+          datasets: [{
+            label: 'Registros',
+            data: SECTOR_DATA.values,
+            backgroundColor: 'rgba(139,92,246,0.7)',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { ticks: { color: '#e5e7eb' } },
+            y: { ticks: { color: '#e5e7eb' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+    {% endif %}
+  })();
+</script>
+{% endblock %}

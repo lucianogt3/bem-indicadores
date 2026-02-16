@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- HEADER COM GRADIENTE -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-hero" style="width: 48px; height: 48px; font-size: 22px;">
+      ⚙️
+    </div>
+    <div>
+      <h1 class="h3 fw-bold mb-1 gradient-text" style="letter-spacing: -0.02em;">
+        Configurações
+      </h1>
+      <div class="text-muted d-flex align-items-center gap-2">
+        <i class="bi bi-gear-wide-connected"></i>
+        <span>Administração e parametrização do sistema</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- BADGE DE ADMIN -->
+  <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-dark border border-light border-opacity-10">
+    <i class="bi bi-shield-lock text-success"></i>
+    <span class="small fw-semibold">Acesso exclusivo admin</span>
+  </div>
+</div>
+
+<!-- GRID DE CARDS CONFIGURÁVEIS -->
+<div class="row g-4">
+  <!-- Card Setores -->
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 border-0 card-glass config-card">
+      <a href="{{ url_for('config_sectors') }}" class="text-decoration-none h-100">
+        <div class="card-body d-flex flex-column p-4">
+          <!-- Ícone ilustrativo -->
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="config-icon-wrapper" 
+                 style="width: 48px; height: 48px; background: rgba(16,185,129,0.15); border-radius: 16px; 
+                        display: flex; align-items: center; justify-content: center;">
+              <i class="bi bi-building fs-3" style="color: #10b981;"></i>
+            </div>
+            <span class="badge bg-success bg-opacity-25 text-success-emphasis px-3 py-2 rounded-pill">
+              <i class="bi bi-plus-circle me-1 small"></i> Novo
+            </span>
+          </div>
+          
+          <!-- Conteúdo -->
+          <h3 class="h5 fw-bold mb-2 text-light">Setores</h3>
+          <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.6;">
+            Cadastre e gerencie postos de enfermagem, UTIs e unidades assistenciais. 
+            Controle ativação/inativação.
+          </p>
+          
+          <!-- Métricas rápidas (dinâmico via backend) -->
+          <div class="d-flex align-items-center gap-3 mt-2 pt-2 border-top border-light border-opacity-10">
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-check-circle-fill text-success small"></i>
+              <span class="small text-muted">{{ sector_count or '0' }} ativos</span>
+            </div>
+            <div class="vr bg-light opacity-25"></div>
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-diagram-3 text-info small"></i>
+              <span class="small text-muted">{{ sector_total or '0' }} total</span>
+            </div>
+          </div>
+          
+          <!-- Call to action -->
+          <div class="mt-3 d-flex align-items-center text-primary small fw-semibold">
+            Gerenciar setores
+            <i class="bi bi-arrow-right-circle ms-2"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card Indicadores -->
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 border-0 card-glass config-card">
+      <a href="{{ url_for('config_indicators') }}" class="text-decoration-none h-100">
+        <div class="card-body d-flex flex-column p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="config-icon-wrapper"
+                 style="width: 48px; height: 48px; background: rgba(59,130,246,0.15); border-radius: 16px;
+                        display: flex; align-items: center; justify-content: center;">
+              <i class="bi bi-bar-chart-steps fs-3" style="color: #3b82f6;"></i>
+            </div>
+            <span class="badge bg-primary bg-opacity-25 text-primary-emphasis px-3 py-2 rounded-pill">
+              <i class="bi bi-stars me-1 small"></i> Customizável
+            </span>
+          </div>
+          
+          <h3 class="h5 fw-bold mb-2 text-light">Indicadores</h3>
+          <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.6;">
+            Adicione novos indicadores assistenciais. 
+            Defina metas, pesos e periodicidade.
+          </p>
+          
+          <div class="d-flex align-items-center gap-3 mt-2 pt-2 border-top border-light border-opacity-10">
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-check-circle-fill text-success small"></i>
+              <span class="small text-muted">{{ indicator_count or '0' }} ativos</span>
+            </div>
+            <div class="vr bg-light opacity-25"></div>
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-tag text-warning small"></i>
+              <span class="small text-muted">{{ indicator_categories or '3' }} categorias</span>
+            </div>
+          </div>
+          
+          <div class="mt-3 d-flex align-items-center text-primary small fw-semibold">
+            Gerenciar indicadores
+            <i class="bi bi-arrow-right-circle ms-2"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card Usuários -->
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 border-0 card-glass config-card">
+      <a href="{{ url_for('config_users') }}" class="text-decoration-none h-100">
+        <div class="card-body d-flex flex-column p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="config-icon-wrapper"
+                 style="width: 48px; height: 48px; background: rgba(168,85,247,0.15); border-radius: 16px;
+                        display: flex; align-items: center; justify-content: center;">
+              <i class="bi bi-people fs-3" style="color: #a855f7;"></i>
+            </div>
+            <span class="badge bg-warning bg-opacity-25 text-warning-emphasis px-3 py-2 rounded-pill">
+              <i class="bi bi-shield me-1 small"></i> Admin
+            </span>
+          </div>
+          
+          <h3 class="h5 fw-bold mb-2 text-light">Usuários</h3>
+          <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.6;">
+            Crie novos usuários, atribua perfis (admin/enfermeiro) e redefina senhas 
+            de acesso ao sistema.
+          </p>
+          
+          <div class="d-flex align-items-center gap-3 mt-2 pt-2 border-top border-light border-opacity-10">
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-person-fill-gear text-info small"></i>
+              <span class="small text-muted">{{ user_count or '0' }} ativos</span>
+            </div>
+            <div class="vr bg-light opacity-25"></div>
+            <div class="d-flex align-items-center gap-1">
+              <i class="bi bi-shield-check text-purple small"></i>
+              <span class="small text-muted">{{ admin_count or '0' }} admins</span>
+            </div>
+          </div>
+          
+          <div class="mt-3 d-flex align-items-center text-primary small fw-semibold">
+            Gerenciar usuários
+            <i class="bi bi-arrow-right-circle ms-2"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇÃO DE ATALHOS RÁPIDOS -->
+<div class="row mt-5">
+  <div class="col-12">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <i class="bi bi-lightning-charge-fill text-warning"></i>
+      <h2 class="h6 fw-semibold text-muted mb-0">ATALHOS RÁPIDOS</h2>
+      <div class="flex-grow-1 border-bottom border-light border-opacity-10"></div>
+    </div>
+    
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('config_sectors') }}?action=new" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-plus-circle me-1"></i> Novo setor
+      </a>
+      <a href="{{ url_for('config_indicators') }}?action=new" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-plus-circle me-1"></i> Novo indicador
+      </a>
+      <a href="{{ url_for('config_users') }}?action=new" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-plus-circle me-1"></i> Novo usuário
+      </a>
+      <!-- Link do audit_log removido pois não existe na aplicação -->
+    </div>
+  </div>
+</div>
+
+<!-- CSS adicional específico da página -->
+<style>
+  /* Animações suaves para os cards */
+  .config-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+  
+  .config-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255,255,255,0.2) !important;
+    box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5) !important;
+  }
+  
+  .config-icon-wrapper {
+    transition: all 0.3s ease;
+  }
+  
+  .config-card:hover .config-icon-wrapper {
+    transform: scale(1.1);
+    background: rgba(255,255,255,0.12) !important;
+  }
+  
+  /* Gradiente para textos */
+  .text-primary-emphasis {
+    color: #93c5fd !important;
+  }
+  
+  .text-success-emphasis {
+    color: #a7f3d0 !important;
+  }
+  
+  .text-warning-emphasis {
+    color: #fed7aa !important;
+  }
+  
+  /* Badges mais elegantes */
+  .badge {
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    backdrop-filter: blur(4px);
+  }
+</style>
+
+<!-- Script para carregar contadores dinâmicos -->
+<script>
+  (function() {
+    'use strict';
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Página de configurações carregada com tema glassmorphism');
+    });
+  })();
+</script>
+{% endblock %}

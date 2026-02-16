@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- HEADER COM GRADIENTE (PADRÃO CONFIGURAÇÕES) -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom border-light border-opacity-10">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-hero" style="width: 48px; height: 48px; font-size: 22px; background: linear-gradient(135deg, #a855f7, #8b5cf6);">
+      👥
+    </div>
+    <div>
+      <h1 class="h3 fw-bold mb-1 gradient-text" style="letter-spacing: -0.02em;">Usuários</h1>
+      <div class="text-muted d-flex align-items-center gap-2">
+        <i class="bi bi-people"></i>
+        <span>Crie, ative/desative e redefina senhas de acesso</span>
+      </div>
+    </div>
+  </div>
+  <a href="{{ url_for('config_home') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+    <i class="bi bi-arrow-left me-1"></i> Voltar
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- COLUNA DO FORMULÁRIO - CARD ELEVADO -->
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <span class="d-flex align-items-center justify-content-center" 
+                style="width: 32px; height: 32px; background: rgba(168,85,247,0.2); border-radius: 10px;">
+            <i class="bi bi-person-plus-fill text-purple"></i>
+          </span>
+          <h2 class="h5 fw-bold mb-0">Novo usuário</h2>
+          <span class="badge bg-purple bg-opacity-25 text-purple-emphasis ms-2 px-3 py-1 rounded-pill">cadastro</span>
+        </div>
+        
+        <form method="post" class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-person-badge me-1 small"></i> Usuário
+            </label>
+            <input class="form-control rounded-4" name="username" placeholder="ex: luciano" required>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-shield me-1 small"></i> Perfil
+            </label>
+            <select class="form-select rounded-4" name="role">
+              <option value="registrador">Registrador</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-card-text me-1 small"></i> Nome completo
+            </label>
+            <input class="form-control rounded-4" name="full_name" placeholder="Nome e sobrenome" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-lock me-1 small"></i> Senha
+            </label>
+            <input class="form-control rounded-4" type="password" name="password" required>
+          </div>
+          <div class="col-12 mt-4">
+            <button class="btn w-100 fw-bold rounded-pill py-2" 
+                    style="background: linear-gradient(135deg, #a855f7, #7e22ce); color: white; border: none;">
+              <i class="bi bi-save me-2"></i> Criar usuário
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUNA DA LISTAGEM - TABELA COM TEMA ESCURO -->
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 card-glass">
+      <div class="card-body p-4">
+        <!-- Cabeçalho com contadores -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <div class="d-flex align-items-center gap-2">
+            <span class="d-flex align-items-center justify-content-center"
+                  style="width: 32px; height: 32px; background: rgba(168,85,247,0.2); border-radius: 10px;">
+              <i class="bi bi-list-check text-purple"></i>
+            </span>
+            <h2 class="h5 fw-bold mb-0">Usuários cadastrados</h2>
+          </div>
+          <div class="d-flex gap-2">
+            <span class="badge bg-purple bg-opacity-25 text-purple-emphasis px-3 py-2 rounded-pill">
+              <i class="bi bi-shield-lock me-1"></i> {{ users|selectattr('role','equalto','admin')|list|length }} admins
+            </span>
+            <span class="badge bg-info bg-opacity-25 text-info-emphasis px-3 py-2 rounded-pill">
+              <i class="bi bi-person me-1"></i> {{ users|length }} total
+            </span>
+          </div>
+        </div>
+
+        <!-- TABELA RESPONSIVA COM ESTILO CUSTOMIZADO -->
+        <div class="table-responsive">
+          <table class="table align-middle mb-0" style="color: #e5e7eb;">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <th class="ps-0 text-muted fw-semibold small">USUÁRIO</th>
+                <th class="text-muted fw-semibold small">NOME</th>
+                <th class="text-muted fw-semibold small">PERFIL</th>
+                <th class="text-muted fw-semibold small">STATUS</th>
+                <th class="text-end pe-0 text-muted fw-semibold small">AÇÕES</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td class="ps-0">
+                  <span class="font-monospace small">{{ u.username }}</span>
+                </td>
+                <td class="fw-semibold">{{ u.full_name }}</td>
+                <td>
+                  {% if u.role == 'admin' %}
+                    <span class="badge bg-purple bg-opacity-25 text-purple-emphasis px-3 py-1 rounded-pill">
+                      <i class="bi bi-shield-lock me-1"></i> Admin
+                    </span>
+                  {% else %}
+                    <span class="badge bg-info bg-opacity-25 text-info-emphasis px-3 py-1 rounded-pill">
+                      <i class="bi bi-pencil-square me-1"></i> Registrador
+                    </span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if u.is_active %}
+                    <span class="badge bg-success bg-opacity-25 text-success-emphasis px-3 py-1 rounded-pill">
+                      <i class="bi bi-check-circle me-1"></i> Ativo
+                    </span>
+                  {% else %}
+                    <span class="badge bg-secondary bg-opacity-25 text-light px-3 py-1 rounded-pill">
+                      <i class="bi bi-pause-circle me-1"></i> Inativo
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="text-end pe-0">
+                  <div class="d-flex gap-2 justify-content-end">
+                    {% if u.username != 'admin' %}
+                      <a href="{{ url_for('user_toggle', user_id=u.id) }}" 
+                         class="btn btn-sm rounded-pill px-3 {% if u.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                         style="border-width: 1.5px;">
+                        <i class="bi {% if u.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %} me-1"></i>
+                        {{ 'Desativar' if u.is_active else 'Ativar' }}
+                      </a>
+                    {% endif %}
+                    <button type="button" 
+                            class="btn btn-sm btn-outline-primary rounded-pill px-3" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#resetModal{{ u.id }}"
+                            style="border-width: 1.5px;">
+                      <i class="bi bi-key me-1"></i> Redefinir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-5 text-muted">
+                  <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                  <span>Nenhum usuário cadastrado.</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAIS DE REDEFINIÇÃO DE SENHA ===== -->
+<!-- Colocados AQUI, fora da tabela, estrutura HTML válida -->
+{% for u in users %}
+<div class="modal fade" id="resetModal{{ u.id }}" tabindex="-1" aria-labelledby="resetModalLabel{{ u.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-light border-opacity-25">
+      <form method="post" action="{{ url_for('user_reset', user_id=u.id) }}">
+        <div class="modal-header border-light border-opacity-10">
+          <h5 class="modal-title fw-bold" id="resetModalLabel{{ u.id }}">
+            <i class="bi bi-key me-2" style="color: #a855f7;"></i>
+            Redefinir senha • {{ u.username }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label fw-semibold">Nova senha</label>
+          <input class="form-control rounded-4" name="new_password" type="password" required>
+          <div class="form-text text-muted mt-2">
+            <i class="bi bi-info-circle"></i> Mínimo de 6 caracteres.
+          </div>
+        </div>
+        <div class="modal-footer border-light border-opacity-10">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+            Cancelar
+          </button>
+          <button type="submit" class="btn rounded-pill px-4" 
+                  style="background: linear-gradient(135deg, #a855f7, #7e22ce); color: white; border: none;">
+            <i class="bi bi-check2 me-1"></i> Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- CSS CUSTOMIZADO PARA A PÁGINA -->
+<style>
+  /* Cores customizadas para badges */
+  .bg-purple { background-color: #a855f7 !important; }
+  .bg-purple.bg-opacity-25 { background-color: rgba(168,85,247,0.2) !important; }
+  .text-purple-emphasis { color: #e9d5ff !important; }
+  
+  .bg-info { background-color: #06b6d4 !important; }
+  .bg-info.bg-opacity-25 { background-color: rgba(6,182,212,0.2) !important; }
+  .text-info-emphasis { color: #cffafe !important; }
+  
+  .bg-success.bg-opacity-25 { background-color: rgba(16,185,129,0.2) !important; }
+  .text-success-emphasis { color: #a7f3d0 !important; }
+  
+  .bg-secondary.bg-opacity-25 { background-color: rgba(107,114,128,0.2) !important; }
+  
+  /* Ajuste na tabela para fundo transparente */
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e5e7eb;
+    --bs-table-border-color: rgba(255,255,255,0.1);
+    --bs-table-striped-bg: rgba(255,255,255,0.02);
+    --bs-table-hover-bg: rgba(255,255,255,0.05);
+  }
+  .table thead th {
+    background: transparent;
+    border-bottom-width: 1px;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(229,231,235,0.7) !important;
+  }
+  .table tbody td {
+    padding: 1rem 0.5rem;
+    vertical-align: middle;
+  }
+  .table tbody tr:hover {
+    background: rgba(255,255,255,0.03) !important;
+  }
+  
+  /* Botões outline com hover suave */
+  .btn-outline-warning {
+    border-color: rgba(245,158,11,0.5);
+    color: #fcd34d;
+  }
+  .btn-outline-warning:hover {
+    background: rgba(245,158,11,0.1);
+    border-color: #f59e0b;
+    color: #fde047;
+  }
+  .btn-outline-success {
+    border-color: rgba(16,185,129,0.5);
+    color: #6ee7b7;
+  }
+  .btn-outline-success:hover {
+    background: rgba(16,185,129,0.1);
+    border-color: #10b981;
+    color: #a7f3d0;
+  }
+  .btn-outline-primary {
+    border-color: rgba(59,130,246,0.5);
+    color: #93c5fd;
+  }
+  .btn-outline-primary:hover {
+    background: rgba(59,130,246,0.1);
+    border-color: #3b82f6;
+    color: #bfdbfe;
+  }
+  
+  /* Responsividade mobile */
+  @media (max-width: 768px) {
+    .table td:last-child .d-flex {
+      flex-direction: column;
+    }
+    .table td:last-child .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<!-- Bootstrap Icons (já incluso na base, mas garantia) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+{% endblock %}

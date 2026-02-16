@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Registro{% endblock %}
+
+{% block content %}
+<!-- HEADER COM VISUAL MAIS ELEGANTE -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom border-light border-opacity-10">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-hero" style="width: 48px; height: 48px; font-size: 22px; background: linear-gradient(135deg, #f59e0b, #d97706);">
+      ✏️
+    </div>
+    <div>
+      <h1 class="h3 fw-bold mb-1 gradient-text">Editar Registro</h1>
+      <div class="text-muted d-flex align-items-center gap-2">
+        <i class="bi bi-pencil-square"></i>
+        <span>Altere os dados do registro #{{ entry.id }}</span>
+      </div>
+    </div>
+  </div>
+  <a href="{{ url_for('records') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+    <i class="bi bi-list-ul me-1"></i> Ver registros
+  </a>
+</div>
+
+<!-- CARD PRINCIPAL COM EFEITO GLASS -->
+<div class="card border-0 card-glass">
+  <div class="card-body p-4">
+    <form method="post">
+      <!-- DADOS DO REGISTRO (data, setor, turno) -->
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">
+            <i class="bi bi-calendar3 me-1"></i> Data
+          </label>
+          <input type="date" class="form-control rounded-4" name="date_ref" value="{{ entry.date_ref }}" required>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">
+            <i class="bi bi-building me-1"></i> Setor
+          </label>
+          <select class="form-select rounded-4" name="sector_id" required>
+            <option value="" disabled>Selecione o setor</option>
+            {% for s in sectors %}
+              <option value="{{ s.id }}" {% if s.id == entry.sector_id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">
+            <i class="bi bi-clock-history me-1"></i> Turno
+          </label>
+          <select class="form-select rounded-4" name="shift" required>
+          <option value="Diurno" {% if entry.shift == 'Diurno' %}selected{% endif %}>Diurno</option>
+          <option value="Noturno" {% if entry.shift == 'Noturno' %}selected{% endif %}>Noturno</option>
+          </select>
+
+        </div>
+      </div>
+
+      <!-- LINHA SEPARADORA COM EFEITO -->
+      <div class="position-relative my-4">
+        <hr class="border-light opacity-25">
+        <span class="position-absolute top-50 start-50 translate-middle px-3 bg-dark text-light small fw-semibold rounded-pill" 
+              style="background: rgba(11,18,32,0.8) !important; backdrop-filter: blur(4px);">
+          <i class="bi bi-bar-chart-steps me-1"></i> Indicadores assistenciais
+        </span>
+      </div>
+
+      <!-- INDICADORES EM GRID ORGANIZADA -->
+      <div class="row g-3">
+        {% for ind in indicators %}
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="indicator-field p-3 rounded-4 d-flex flex-column h-100" 
+               style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); transition: all 0.2s;">
+            <div class="d-flex align-items-start justify-content-between mb-1">
+              <label class="form-label fw-semibold mb-0">
+                {{ ind.name }}
+                {% if ind.unit %}
+                  <span class="badge bg-primary bg-opacity-15 text-primary-emphasis ms-2 px-2 py-1 rounded-pill small">
+                    {{ ind.unit }}
+                  </span>
+                {% endif %}
+              </label>
+              <span class="small text-muted" style="opacity: 0.6;">
+                <i class="bi bi-hash"></i> {{ ind.sort_order }}
+              </span>
+            </div>
+            <input class="form-control rounded-4 mt-1" 
+                   type="number" min="0" step="1" 
+                   name="ind_{{ ind.id }}" 
+                   value="{{ values_map.get(ind.id, 0) }}"
+                   style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.12);">
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+          <div class="alert alert-warning d-flex align-items-center gap-2 rounded-4" 
+               style="background: rgba(245,158,11,0.2); color: #fcd34d; border: none;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>Nenhum indicador ativo cadastrado. Entre em Configurações para criar indicadores.</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- OBSERVAÇÕES -->
+      <div class="mt-4">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-chat-text me-1"></i> Observações (opcional)
+        </label>
+        <textarea class="form-control rounded-4" name="notes" rows="3" 
+                  placeholder="Ex.: intercorrências, pacientes em isolamento, leitos extras, etc."
+                  style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12);">{{ entry.notes or '' }}</textarea>
+      </div>
+
+      <!-- METADADOS DO REGISTRO -->
+      <div class="mt-4 pt-2 small text-muted border-top border-light border-opacity-10">
+        <div class="d-flex flex-wrap gap-3">
+          <span><i class="bi bi-person-circle me-1"></i> Registrado por: {{ entry.user.full_name if entry.user else 'Usuário' }}</span>
+          <span><i class="bi bi-clock me-1"></i> Criado em: {{ entry.created_at.strftime('%d/%m/%Y %H:%M') if entry.created_at else '—' }}</span>
+          {% if entry.updated_at and entry.updated_at != entry.created_at %}
+          <span><i class="bi bi-arrow-repeat me-1"></i> Última atualização: {{ entry.updated_at.strftime('%d/%m/%Y %H:%M') }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- BOTÕES DE AÇÃO -->
+      <div class="d-flex gap-3 mt-4 pt-2">
+        <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold" 
+                style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none;">
+          <i class="bi bi-check-lg me-2"></i> Atualizar registro
+        </button>
+        <a href="{{ url_for('records') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+          <i class="bi bi-x-lg me-1"></i> Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .indicator-field:hover {
+    background: rgba(255,255,255,0.08) !important;
+    border-color: rgba(255,255,255,0.2) !important;
+    transform: translateY(-2px);
+  }
+  .badge.bg-primary.bg-opacity-15 {
+    background-color: rgba(16,185,129,0.15) !important;
+    color: #a7f3d0 !important;
+    font-weight: normal;
+  }
+  .form-control, .form-select {
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: rgba(245,158,11,0.6) !important;
+    box-shadow: 0 0 0 0.25rem rgba(245,158,11,0.15) !important;
+  }
+</style>
+{% endblock %}

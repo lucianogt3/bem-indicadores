@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  /* ===== FUNDO COM IMAGEM EM MOVIMENTO ===== */
+  body {
+    background: none !important;
+  }
+  .login-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .login-background img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 110%;
+    height: 110%;
+    object-fit: cover;
+    transform: translate(-50%, -50%) scale(1);
+    animation: slowZoom 25s ease-in-out infinite alternate;
+    filter: brightness(0.5) contrast(1.2);
+  }
+  @keyframes slowZoom {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    100% { transform: translate(-50%, -50%) scale(1.06); }
+  }
+
+  /* ===== OVERLAY FORTE ===== */
+  .login-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.95) 100%);
+    z-index: -1;
+  }
+
+  /* ===== CARD SÓLIDO, SEM TRANSPARÊNCIA EXCESSIVA ===== */
+  .card-glass {
+    background: #0f172a !important; /* Azul-escuro sólido */
+    backdrop-filter: none !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    box-shadow: 0 25px 40px -15px rgba(0,0,0,0.5) !important;
+  }
+
+  /* ===== CORES DE TEXTO COM MÁXIMO CONTRASTE ===== */
+  .text-white-pure {
+    color: #ffffff !important;
+  }
+  .text-gray-light {
+    color: #f3f4f6 !important;
+  }
+  .text-muted-custom {
+    color: #d1d5db !important;
+  }
+  .form-label {
+    color: #ffffff !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .form-control, .form-select {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: white !important;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+  }
+  .form-control:focus {
+    background: #1e293b !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.25) !important;
+  }
+  .form-control::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1;
+  }
+
+  /* ===== BOTÃO COM ALTO CONTRASTE ===== */
+  .btn-primary-custom {
+    background: linear-gradient(135deg, #0f766e, #065f46);
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 0.875rem 1.5rem;
+    border-radius: 50px;
+    transition: all 0.2s;
+  }
+  .btn-primary-custom:hover {
+    background: linear-gradient(135deg, #0b5e56, #044b38);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(16,185,129,0.3);
+  }
+
+  /* ===== MARCA E ELEMENTOS VISUAIS ===== */
+  .brand-hero {
+    background: linear-gradient(145deg, #0f766e, #0891b2) !important;
+    color: white;
+    font-weight: 900;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  }
+  .welcome-quote {
+    border-left: 5px solid #10b981;
+    background: rgba(255,255,255,0.05);
+    padding: 1.25rem;
+    border-radius: 0 16px 16px 0;
+  }
+  .heartbeat {
+    animation: heartbeat 2.2s infinite;
+  }
+  @keyframes heartbeat {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.06); }
+    35% { transform: scale(1); }
+    45% { transform: scale(1.02); }
+    55% { transform: scale(1); }
+  }
+
+  /* ===== MENSAGEM DE CADASTRO - SEM ADMIN ===== */
+  .alert-cadastro {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #fde047;
+    border-radius: 16px;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+</style>
+
+<!-- FUNDO -->
+<div class="login-background">
+  <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=2073&auto=format&fit=crop" 
+       alt="Ambiente de cuidado humanizado">
+</div>
+<div class="login-overlay"></div>
+
+<div class="container py-5" style="position: relative; z-index: 2;">
+  <div class="row justify-content-center align-items-center min-vh-80">
+    <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+      
+      <!-- CARD PRINCIPAL – 100% LEGÍVEL -->
+      <div class="card card-glass border-0 shadow-lg overflow-hidden">
+        <div class="row g-0">
+          
+          <!-- COLUNA ESQUERDA: PROPÓSITO (DESKTOP) -->
+          <div class="col-lg-5 d-none d-lg-block p-4" style="background: rgba(0,0,0,0.2);">
+            <div class="d-flex flex-column h-100 justify-content-between">
+              
+              <div class="text-center">
+                <span class="brand-hero mx-auto d-flex align-items-center justify-content-center" 
+                      style="width: 80px; height: 80px; font-size: 42px; border-radius: 24px;">
+                  IA
+                </span>
+                <h2 class="h4 fw-bold mt-3 text-white">Indicadores Assistenciais</h2>
+                <p class="text-gray-light">Gestão baseada em evidências</p>
+                <div class="mt-3">
+                  <span class="badge px-3 py-2 rounded-pill" style="background: rgba(16,185,129,0.2); color: #a7f3d0; border: 1px solid #10b981;">
+                    <i class="bi bi-heart-fill text-success heartbeat me-1"></i> Cuidado centrado
+                  </span>
+                </div>
+              </div>
+              
+              <div class="welcome-quote mt-5">
+                <i class="bi bi-quote fs-1 text-primary opacity-50"></i>
+                <p class="fw-light fs-6 text-white" style="line-height: 1.7;">
+                  Transformamos dados em <span style="color: #6ee7b7;">cuidado humanizado</span> e 
+                  <span style="color: #7dd3fc;">excelência assistencial</span>. 
+                  Cada número representa uma vida, cada indicador orienta nossa prática.
+                </p>
+                <div class="d-flex align-items-center gap-2 mt-2 text-gray-light">
+                  <i class="bi bi-flower1" style="color: #6ee7b7;"></i>
+                  <span>Qualidade · Segurança · Humanização</span>
+                </div>
+              </div>
+              
+              <div class="mt-4 text-gray-light">
+                <i class="bi bi-shield-plus me-1"></i> Ambiente seguro · Dados protegidos
+              </div>
+            </div>
+          </div>
+          
+          <!-- COLUNA DIREITA: FORMULÁRIO -->
+          <div class="col-lg-7 p-4 p-xl-5">
+            
+            <!-- Versão mobile da marca -->
+            <div class="d-lg-none text-center mb-4">
+              <span class="brand-hero d-inline-flex align-items-center justify-content-center mb-2" 
+                    style="width: 64px; height: 64px; font-size: 32px; border-radius: 20px;">
+                IA
+              </span>
+              <h2 class="h5 fw-bold text-white mb-0">Indicadores Assistenciais</h2>
+              <p class="text-gray-light small">Gestão baseada em evidências</p>
+            </div>
+            
+            <h3 class="h4 fw-bold text-white mb-1 d-none d-lg-block">Acesso ao sistema</h3>
+            <p class="text-gray-light mb-4">
+              <i class="bi bi-person-circle me-1"></i> Informe suas credenciais
+            </p>
+            
+            <form method="post" class="vstack gap-4">
+              <div>
+                <label class="form-label small text-uppercase">
+                  <i class="bi bi-person-badge me-1"></i> Usuário
+                </label>
+                <input class="form-control" 
+                       name="username" 
+                       placeholder="seu usuário"
+                       autocomplete="username" 
+                       required>
+              </div>
+              
+              <div>
+                <label class="form-label small text-uppercase">
+                  <i class="bi bi-lock me-1"></i> Senha
+                </label>
+                <input class="form-control" 
+                       type="password" 
+                       name="password" 
+                       placeholder="••••••••"
+                       autocomplete="current-password" 
+                       required>
+              </div>
+              
+              <button type="submit" class="btn btn-primary-custom w-100 fw-bold py-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Entrar
+              </button>
+              
+              <!-- ✅ MENSAGEM LIMPA, SEM ADMIN, SEM SENHA PADRÃO -->
+              <div class="alert-cadastro d-flex align-items-start gap-3 mt-2">
+                <i class="bi bi-person-plus fs-5 flex-shrink-0" style="color: #fbbf24;"></i>
+                <div class="small fw-medium" style="color: #fef9c3;">
+                  <span class="fw-bold">Não tem acesso?</span><br>
+                  Solicite seu cadastro ao gestor responsável. 
+                  O acesso é liberado pela coordenação do serviço.
+                </div>
+              </div>
+              
+              <div class="text-center mt-2">
+                <span style="color: #d1d5db;">
+                  <i class="bi bi-shield-check me-1"></i> 
+                  Sistema de indicadores · Gestão participativa · Transparência
+                </span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- RODAPÉ SUTIL -->
+      <div class="text-center mt-4" style="color: #9ca3af;">
+        <i class="bi bi-suit-heart-fill" style="color: #34d399;"></i> 
+        Dados que orientam o cuidado · 
+        <span class="fw-light">Qualidade e segurança do paciente</span>
+        <i class="bi bi-suit-heart-fill ms-1" style="color: #34d399;"></i>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

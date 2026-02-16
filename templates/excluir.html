@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Excluir Registro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom border-light border-opacity-10">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-hero" style="width: 48px; height: 48px; font-size: 22px; background: linear-gradient(135deg, #ef4444, #b91c1c);">
+      🗑️
+    </div>
+    <div>
+      <h1 class="h3 fw-bold mb-1 gradient-text">Excluir Registro</h1>
+      <div class="text-muted d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>Confirme a exclusão do registro #{{ entry.id }}</span>
+      </div>
+    </div>
+  </div>
+  <a href="{{ url_for('records') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+    <i class="bi bi-list-ul me-1"></i> Voltar
+  </a>
+</div>
+
+<div class="card border-0 card-glass">
+  <div class="card-body p-4">
+    <div class="alert alert-danger rounded-4">
+      <div class="d-flex gap-2 align-items-start">
+        <i class="bi bi-trash fs-5"></i>
+        <div>
+          <div class="fw-semibold">Essa ação não apaga do banco.</div>
+          <div class="small opacity-75">Ela faz exclusão lógica (inativa). O admin pode reativar depois.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-12 col-md-4">
+        <div class="small text-muted">Data</div>
+        <div class="fw-semibold">{{ entry.date_ref }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="small text-muted">Setor</div>
+        <div class="fw-semibold">{{ entry.sector.name if entry.sector else '—' }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="small text-muted">Turno</div>
+        <div class="fw-semibold">{{ entry.shift }}</div>
+      </div>
+    </div>
+
+    {% if entry.notes %}
+      <div class="mt-3">
+        <div class="small text-muted">Observações</div>
+        <div class="text-light-emphasis">{{ entry.notes }}</div>
+      </div>
+    {% endif %}
+
+    <div class="d-flex gap-3 mt-4 pt-2">
+      <form method="post" action="{{ url_for('inactivate_record', entry_id=entry.id) }}">
+        <button type="submit" class="btn btn-danger rounded-pill px-5 py-2 fw-bold">
+          <i class="bi bi-trash me-2"></i> Confirmar exclusão
+        </button>
+      </form>
+
+      <a href="{{ url_for('records') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+        <i class="bi bi-x-lg me-1"></i> Cancelar
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

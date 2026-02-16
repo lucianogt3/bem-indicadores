@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- HEADER COM GRADIENTE -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom border-light border-opacity-10">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-hero" style="width: 48px; height: 48px; font-size: 22px; background: linear-gradient(135deg, #10b981, #06b6d4);">
+      🏥
+    </div>
+    <div>
+      <h1 class="h3 fw-bold mb-1 gradient-text" style="letter-spacing: -0.02em;">Setores</h1>
+      <div class="text-muted d-flex align-items-center gap-2">
+        <i class="bi bi-building"></i>
+        <span>Gerencie postos, UTIs e unidades assistenciais</span>
+      </div>
+    </div>
+  </div>
+  <a href="{{ url_for('config_home') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+    <i class="bi bi-arrow-left me-1"></i> Voltar
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- COLUNA DO FORMULÁRIO - CARD ELEVADO -->
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 card-glass h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <span class="d-flex align-items-center justify-content-center" 
+                style="width: 32px; height: 32px; background: rgba(16,185,129,0.2); border-radius: 10px;">
+            <i class="bi bi-plus-circle-fill text-success"></i>
+          </span>
+          <h2 class="h5 fw-bold mb-0">Novo setor</h2>
+          <span class="badge bg-success bg-opacity-25 text-success-emphasis ms-2 px-3 py-1 rounded-pill">cadastro</span>
+        </div>
+        
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-tag me-1 small"></i> Nome do setor
+            </label>
+            <input class="form-control form-control-lg rounded-4" name="name" 
+                   placeholder="Ex.: UTI 1, Posto A, Enfermaria" required>
+            <div class="form-text mt-1">
+              <i class="bi bi-info-circle"></i> Nome descritivo da unidade
+            </div>
+          </div>
+          
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-sort-numeric-down me-1 small"></i> Ordem
+            </label>
+            <input class="form-control rounded-4" type="number" min="0" name="sort_order" value="0">
+          </div>
+          
+          <div class="col-12 col-md-8 d-flex align-items-end">
+            <button class="btn btn-success w-100 fw-bold rounded-pill py-2" 
+                    style="background: linear-gradient(135deg, #10b981, #059669);">
+              <i class="bi bi-save me-2"></i> Salvar setor
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUNA DA LISTAGEM - CARDS DE SETORES -->
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 card-glass">
+      <div class="card-body p-4">
+        <!-- Cabeçalho com contadores -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <div class="d-flex align-items-center gap-2">
+            <span class="d-flex align-items-center justify-content-center"
+                  style="width: 32px; height: 32px; background: rgba(16,185,129,0.2); border-radius: 10px;">
+              <i class="bi bi-list-check text-success"></i>
+            </span>
+            <h2 class="h5 fw-bold mb-0">Setores cadastrados</h2>
+          </div>
+          <div class="d-flex gap-2">
+            <span class="badge bg-success bg-opacity-25 text-success-emphasis px-3 py-2 rounded-pill">
+              <i class="bi bi-check-circle me-1"></i> {{ sectors|selectattr('is_active')|list|length }} ativos
+            </span>
+            <span class="badge bg-secondary bg-opacity-25 text-light px-3 py-2 rounded-pill">
+              <i class="bi bi-database me-1"></i> {{ sectors|length }} total
+            </span>
+          </div>
+        </div>
+
+        <!-- LISTAGEM EM CARDS (mais arejado que tabela) -->
+        <div class="d-flex flex-column gap-3">
+          {% for s in sectors %}
+          <div class="sector-item p-3 rounded-4" 
+               style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); transition: all 0.2s;">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <!-- Info principal -->
+              <div class="d-flex align-items-center gap-3">
+                <div class="sector-icon d-flex align-items-center justify-content-center"
+                     style="width: 48px; height: 48px; background: {% if s.is_active %}rgba(16,185,129,0.15){% else %}rgba(107,114,128,0.15){% endif %}; border-radius: 14px;">
+                  <i class="bi bi-building fs-4" style="color: {% if s.is_active %}#10b981{% else %}#9ca3af{% endif %};"></i>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="fw-bold fs-6">{{ s.name }}</span>
+                    <span class="badge {% if s.is_active %}bg-success{% else %}bg-secondary{% endif %} bg-opacity-25 px-3 py-1 rounded-pill small">
+                      {{ "Ativo" if s.is_active else "Inativo" }}
+                    </span>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-3 mt-1 small text-muted">
+                    <span><i class="bi bi-sort-numeric-up me-1"></i> Ordem: {{ s.sort_order }}</span>
+                    {% if s.sector_code is defined %}
+                    <span><i class="bi bi-code me-1"></i> {{ s.sector_code }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Ação toggle -->
+              <div class="d-flex gap-2 ms-auto">
+                <a href="{{ url_for('sector_toggle', sector_id=s.id) }}" 
+                   class="btn {% if s.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %} btn-sm rounded-pill px-3">
+                  <i class="bi {% if s.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %} me-1"></i>
+                  {{ "Desativar" if s.is_active else "Ativar" }}
+                </a>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center py-5" style="background: rgba(255,255,255,0.02); border-radius: 20px;">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-2 mb-0">Nenhum setor cadastrado.</p>
+            <p class="small text-muted">Comece criando um setor ao lado.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CSS extra para a página -->
+<style>
+  .sector-item {
+    transition: all 0.2s ease;
+  }
+  .sector-item:hover {
+    background: rgba(255,255,255,0.08) !important;
+    border-color: rgba(255,255,255,0.2) !important;
+    transform: translateY(-2px);
+  }
+  
+  .card-glass {
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  .badge.bg-success.bg-opacity-25 {
+    background-color: rgba(16,185,129,0.2) !important;
+    color: #a7f3d0 !important;
+  }
+  
+  .badge.bg-secondary.bg-opacity-25 {
+    background-color: rgba(107,114,128,0.2) !important;
+    color: #e5e7eb !important;
+  }
+  
+  @media (max-width: 768px) {
+    .sector-item .d-flex {
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+    .sector-item .ms-auto {
+      margin-left: 0 !important;
+      width: 100%;
+    }
+    .sector-item .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<!-- Script para contadores dinâmicos (opcional, só para debug) -->
+<script>
+  (function() {
+    'use strict';
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Página de setores carregada com visual arejado');
+    });
+  })();
+</script>
+{% endblock %}

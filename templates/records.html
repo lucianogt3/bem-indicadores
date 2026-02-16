@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Registros</h1>
+    <div class="text-muted">Últimos 200 registros (com filtros).</div>
+  </div>
+
+  <a class="btn btn-primary" href="{{ url_for('register') }}">
+    <i class="bi bi-plus-lg me-1"></i> Novo registro
+  </a>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+
+      <div class="col-12 col-md-3">
+        <label class="form-label">Setor</label>
+        <select class="form-select" name="sector_id">
+          <option value="">Todos</option>
+          {% for s in sectors %}
+            <option value="{{ s.id }}" {% if q_sector and q_sector|int == s.id %}selected{% endif %}>
+              {{ s.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-md-2">
+        <label class="form-label">Turno</label>
+        <select class="form-select" name="shift">
+          <option value="">Todos</option>
+          <option value="Diurno" {% if q_shift=='Diurno' %}selected{% endif %}>Diurno</option>
+          <option value="Noturno" {% if q_shift=='Noturno' %}selected{% endif %}>Noturno</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label class="form-label">Início</label>
+        <input type="date" class="form-control" name="start" value="{{ q_start }}">
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label class="form-label">Fim</label>
+        <input type="date" class="form-control" name="end" value="{{ q_end }}">
+      </div>
+
+      <div class="col-12 col-md-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-primary w-100" type="submit">
+            <i class="bi bi-funnel me-1"></i> Filtrar
+          </button>
+          <a class="btn btn-outline-secondary w-100" href="{{ url_for('records') }}">
+            <i class="bi bi-x-circle me-1"></i> Limpar
+          </a>
+        </div>
+
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" value="1" id="showInactive"
+                 name="show_inactive" {% if show_inactive=='1' %}checked{% endif %}>
+          <label class="form-check-label text-muted small" for="showInactive">
+            Mostrar registros inativos
+          </label>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex align-items-center justify-content-between">
+    <div class="fw-semibold">Lista de registros</div>
+    <div class="text-muted small">Exibindo: {{ entries|length }} / 200</div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="min-width:120px;">Data</th>
+          <th style="min-width:140px;">Setor</th>
+          <th style="min-width:110px;">Turno</th>
+          <th style="min-width:180px;">Responsável</th>
+          <th class="text-muted" style="min-width:160px;">Criado em</th>
+          <th class="text-end" style="min-width:220px;">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for e in entries %}
+          <tr class="{% if not e.is_active %}table-secondary{% endif %}">
+            <td class="fw-semibold">
+              <a class="text-decoration-none {% if not e.is_active %}text-muted text-decoration-line-through{% endif %}"
+                 href="{{ url_for('edit_record', entry_id=e.id) }}" title="Abrir para editar">
+                {{ e.date_ref }}
+              </a>
+
+              {% if not e.is_active %}
+                <span class="badge text-bg-secondary ms-2">INATIVO</span>
+              {% endif %}
+            </td>
+
+            <td class="{% if not e.is_active %}text-decoration-line-through text-muted{% endif %}">
+              {{ e.sector.name if e.sector else "—" }}
+            </td>
+
+            <td>
+              {% if e.shift == 'Diurno' %}
+                <span class="badge text-bg-success {% if not e.is_active %}opacity-50{% endif %}">Diurno</span>
+              {% elif e.shift == 'Noturno' %}
+                <span class="badge text-bg-dark {% if not e.is_active %}opacity-50{% endif %}">Noturno</span>
+              {% else %}
+                <span class="badge text-bg-secondary {% if not e.is_active %}opacity-50{% endif %}">{{ e.shift }}</span>
+              {% endif %}
+            </td>
+
+            <td class="{% if not e.is_active %}text-decoration-line-through text-muted{% endif %}">
+              {{ e.user.full_name if e.user else "—" }}
+              {% if current_user.role == 'admin' and e.user_id != current_user.id %}
+                <span class="badge text-bg-dark text-muted ms-1">outro usuário</span>
+              {% endif %}
+            </td>
+
+            <td class="text-muted small">
+              {{ e.created_at.strftime("%d/%m/%Y %H:%M") if e.created_at else "" }}
+              {% if not e.is_active and e.inactive_at %}
+                <div class="small mt-1">
+                  <span class="text-muted">Inativado em:</span>
+                  {{ e.inactive_at.strftime("%d/%m/%Y %H:%M") }}
+                </div>
+              {% endif %}
+            </td>
+
+            <td class="text-end">
+              <div class="btn-group">
+
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('edit_record', entry_id=e.id) }}">
+                  <i class="bi bi-pencil-square me-1"></i> Editar
+                </a>
+
+                {% if e.is_active %}
+                  {% if current_user.role == 'admin' or e.user_id == current_user.id %}
+                    <!-- abre a tela de confirmação (GET) -->
+                    <a class="btn btn-sm btn-outline-danger"
+                       href="{{ url_for('delete_record', entry_id=e.id) }}">
+                      <i class="bi bi-trash me-1"></i> Excluir
+                    </a>
+                  {% endif %}
+                {% else %}
+                  {% if current_user.role == 'admin' %}
+                    <form method="post" action="{{ url_for('reactivate_record', entry_id=e.id) }}" class="d-inline">
+                      <button class="btn btn-sm btn-outline-success" type="submit">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reativar
+                      </button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+
+              </div>
+            </td>
+          </tr>
+
+          {% if e.notes %}
+          <tr class="table-active">
+            <td colspan="6" class="small">
+              <span class="text-muted fw-semibold">Obs:</span>
+              <span class="text-muted {% if not e.is_active %}text-decoration-line-through{% endif %}">
+                {{ e.notes }}
+              </span>
+            </td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+
+        {% if entries|length == 0 %}
+          <tr>
+            <td colspan="6" class="text-muted p-4 text-center">
+              Nenhum registro encontrado.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
